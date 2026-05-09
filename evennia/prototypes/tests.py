@@ -4,10 +4,10 @@ Unit tests for the prototypes and spawner
 """
 
 import uuid
+from unittest import mock
 from random import randint, sample
 from time import time
 
-import mock
 from anything import Something
 from django.test.utils import override_settings
 

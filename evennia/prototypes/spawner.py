@@ -134,8 +134,7 @@ prototype, override its name with an empty dict.
 
 
 import copy
-import hashlib
-import time
+import uuid
 
 from django.conf import settings
 from django.utils.translation import gettext as _
@@ -317,16 +316,14 @@ def prototype_from_object(obj):
     if not prot or len(prot) > 1:
         # no unambiguous prototype found - build new prototype
         prot = {}
-        prot["prototype_key"] = "From-Object-{}-{}".format(
-            obj.key, hashlib.md5(bytes(str(time.time()), "utf-8")).hexdigest()[:7]
-        )
+        prot["prototype_key"] = "From-Object-{}-{}".format(obj.key, uuid.uuid4().hex[:7])
         prot["prototype_desc"] = "Built from {}".format(str(obj))
         prot["prototype_locks"] = "spawn:all();edit:all()"
         prot["prototype_tags"] = []
     else:
         prot = prot[0]
 
-    prot["key"] = obj.db_key or hashlib.md5(bytes(str(time.time()), "utf-8")).hexdigest()[:6]
+    prot["key"] = obj.db_key or uuid.uuid4().hex[:6]
     prot["typeclass"] = obj.db_typeclass_path
 
     location = obj.db_location
@@ -948,12 +945,9 @@ def spawn(*prototypes, caller=None, **kwargs):
             protfunc_raise_errors=kwargs.get("protfunc_raise_errors", True),
         )
 
-        # we must always add a key, so if not given we use a shortened md5 hash. There is a (small)
+        # we must always add a key, so if not given we use a random hash. There is a (small)
         # chance this is not unique but it should usually not be a problem.
-        val = prot.pop(
-            "key",
-            "Spawned-{}".format(hashlib.md5(bytes(str(time.time()), "utf-8")).hexdigest()[:6]),
-        )
+        val = prot.pop("key", "Spawned-{}".format(uuid.uuid4().hex[:6]))
         create_kwargs["db_key"] = init_spawn_value(val, str, **init_spawn_kwargs)
 
         val = prot.pop("location", None)
