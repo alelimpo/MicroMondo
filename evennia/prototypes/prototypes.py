@@ -5,8 +5,7 @@ Handling storage of prototypes, both database-based ones (DBPrototypes) and thos
 
 """
 
-import hashlib
-import time
+import uuid
 
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -179,7 +178,7 @@ def homogenize_prototype(prototype, custom_keys=None):
     homogenized["prototype_key"] = homogenized.get(
         "prototype_key",
         # assign a random hash as key
-        "prototype-{}".format(hashlib.md5(bytes(str(time.time()), "utf-8")).hexdigest()[:7]),
+        "prototype-{}".format(uuid.uuid4().hex[:7]),
     )
     homogenized["prototype_tags"] = homogenized.get("prototype_tags", [])
     homogenized["prototype_locks"] = homogenized.get("prototype_lock", _PROTOTYPE_FALLBACK_LOCK)
